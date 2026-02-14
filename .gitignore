@@ -1,0 +1,4 @@
+swara-os/backend/node_modules/
+swara-os/mobile/node_modules/
+.expo/
+npm-debug.log
