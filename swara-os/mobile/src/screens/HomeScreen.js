@@ -12,6 +12,7 @@ const HomeScreen = () => {
   const [panchang, setPanchang] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [countdown, setCountdown] = useState('');
   const navigation = useNavigation();
 
   const fetchPanchang = async () => {
@@ -35,6 +36,26 @@ const HomeScreen = () => {
     }
   }, [location]);
 
+  // Countdown timer logic
+  useEffect(() => {
+      let interval;
+      if (panchang && panchang.tithi && panchang.tithi.endTime) {
+          interval = setInterval(() => {
+              const now = moment();
+              const end = moment(panchang.tithi.endTime);
+              const duration = moment.duration(end.diff(now));
+
+              if (duration.asSeconds() <= 0) {
+                  setCountdown('Ends now');
+                  // Optionally refresh here
+              } else {
+                  setCountdown(`${duration.hours()}h ${duration.minutes()}m ${duration.seconds()}s`);
+              }
+          }, 1000);
+      }
+      return () => clearInterval(interval);
+  }, [panchang]);
+
   const onRefresh = () => {
     setRefreshing(true);
     fetchPanchang();
@@ -44,7 +65,7 @@ const HomeScreen = () => {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#FF9933" />
-        <Text>Loading Panchang...</Text>
+        <Text style={styles.loadingText}>Aligning with the Cosmos...</Text>
       </View>
     );
   }
@@ -59,7 +80,7 @@ const HomeScreen = () => {
     <SafeAreaView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#FF9933']} />}
       >
         <View style={styles.header}>
           <Text style={styles.appName}>SwaraOS</Text>
@@ -73,17 +94,23 @@ const HomeScreen = () => {
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Daily Panchang</Text>
 
-            <View style={styles.row}>
-              <Text style={styles.label}>Tithi:</Text>
-              <Text style={styles.value}>
-                {panchang.tithi.index} ({Math.round(panchang.tithi.fraction * 100)}%)
-              </Text>
+            <View style={styles.highlightRow}>
+              <View>
+                  <Text style={styles.label}>Current Tithi</Text>
+                  <Text style={styles.bigValue}>{panchang.tithi.index}</Text>
+              </View>
+              <View style={styles.countdownContainer}>
+                  <Text style={styles.label}>Ends In</Text>
+                  <Text style={styles.countdownValue}>{countdown}</Text>
+              </View>
             </View>
+
+            <View style={styles.divider} />
 
             <View style={styles.row}>
               <Text style={styles.label}>Nakshatra:</Text>
               <Text style={styles.value}>
-                {panchang.nakshatra.index} ({Math.round(panchang.nakshatra.fraction * 100)}%)
+                {panchang.nakshatra.index}
               </Text>
             </View>
 
@@ -107,13 +134,23 @@ const HomeScreen = () => {
         )}
 
         <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Cosmic Insights</Text>
+            <TouchableOpacity
+              style={styles.outlineButton}
+              onPress={() => navigation.navigate('Transitions')}
+            >
+              <Text style={styles.outlineButtonText}>Upcoming Planetary Transits</Text>
+            </TouchableOpacity>
+        </View>
+
+        <View style={styles.card}>
             <Text style={styles.sectionTitle}>Swara Yoga</Text>
             <Text style={styles.subtitle}>Manage your breath flow</Text>
             <TouchableOpacity
               style={styles.toolButton}
               onPress={() => navigation.navigate('BreathingTracker')}
             >
-              <Text style={styles.toolButtonText}>Start Breathing Session</Text>
+              <Text style={styles.toolButtonText}>Start Prana Flow</Text>
             </TouchableOpacity>
         </View>
 
@@ -125,12 +162,18 @@ const HomeScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#FFF8E1', // Vedic cream/warm white
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#FFF8E1',
+  },
+  loadingText: {
+      marginTop: 10,
+      color: '#D84315',
+      fontWeight: '600'
   },
   scrollContent: {
     padding: 20,
@@ -141,16 +184,16 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FF9933', // Saffron
+    color: '#D84315', // Deep Saffron
   },
   date: {
     fontSize: 18,
-    color: '#333',
+    color: '#5D4037', // Brown
     marginTop: 5,
   },
   location: {
     fontSize: 14,
-    color: '#666',
+    color: '#8D6E63',
     marginTop: 2,
   },
   card: {
@@ -158,17 +201,43 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     marginBottom: 20,
-    elevation: 2, // Android shadow
-    shadowColor: '#000', // iOS shadow
+    elevation: 3,
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
+    borderWidth: 1,
+    borderColor: '#FFE0B2'
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#333',
+    marginBottom: 15,
+    color: '#E65100',
+  },
+  highlightRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 15
+  },
+  bigValue: {
+      fontSize: 32,
+      fontWeight: 'bold',
+      color: '#333'
+  },
+  countdownContainer: {
+      alignItems: 'flex-end'
+  },
+  countdownValue: {
+      fontSize: 20,
+      fontWeight: '600',
+      color: '#D84315'
+  },
+  divider: {
+      height: 1,
+      backgroundColor: '#FFE0B2',
+      marginBottom: 15
   },
   row: {
     flexDirection: 'row',
@@ -177,12 +246,12 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    color: '#555',
+    color: '#795548',
   },
   value: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#000',
+    color: '#3E2723',
   },
   button: {
     backgroundColor: '#FF9933',
@@ -196,13 +265,25 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
   },
+  outlineButton: {
+      borderWidth: 2,
+      borderColor: '#FF9933',
+      padding: 12,
+      borderRadius: 8,
+      alignItems: 'center'
+  },
+  outlineButtonText: {
+      color: '#E65100',
+      fontWeight: 'bold',
+      fontSize: 16
+  },
   subtitle: {
       fontSize: 14,
       color: '#666',
       marginBottom: 10
   },
   toolButton: {
-      backgroundColor: '#4CAF50',
+      backgroundColor: '#43A047',
       padding: 12,
       borderRadius: 8,
       alignItems: 'center'

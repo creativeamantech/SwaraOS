@@ -1,4 +1,5 @@
 
+import 'react-native-gesture-handler';
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -6,6 +7,7 @@ import { LocationProvider } from './src/context/LocationContext';
 import HomeScreen from './src/screens/HomeScreen';
 import PanchangScreen from './src/screens/PanchangScreen';
 import BreathingTracker from './src/screens/BreathingTracker';
+import TransitionsScreen from './src/screens/TransitionsScreen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const Stack = createStackNavigator();
@@ -18,7 +20,7 @@ export default function App() {
           <Stack.Navigator
             screenOptions={{
               headerStyle: {
-                backgroundColor: '#FF9933',
+                backgroundColor: '#FF9933', // Saffron
               },
               headerTintColor: '#fff',
               headerTitleStyle: {
@@ -40,6 +42,11 @@ export default function App() {
               name="BreathingTracker"
               component={BreathingTracker}
               options={{ title: 'Swara Yoga Tools' }}
+            />
+            <Stack.Screen
+              name="Transitions"
+              component={TransitionsScreen}
+              options={{ title: 'Planetary Transits' }}
             />
           </Stack.Navigator>
         </NavigationContainer>

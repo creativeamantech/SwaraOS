@@ -162,6 +162,9 @@ class PanchangService {
         while (gap < -180) gap += 360;
         while (gap > 180) gap -= 360;
 
+        // If gap is very small (converged), break
+        if (Math.abs(gap) < 0.00001) break;
+
         // Relative speed ~ 12.19 deg/day
         const timeToTarget = gap / 12.19;
 
@@ -190,6 +193,9 @@ class PanchangService {
         while (gap < -180) gap += 360;
         while (gap > 180) gap -= 360;
 
+        // If gap is very small (converged), break
+        if (Math.abs(gap) < 0.00001) break;
+
         // Moon speed ~ 13.176 deg/day
         const timeToTarget = gap / 13.176;
 
@@ -197,6 +203,115 @@ class PanchangService {
     }
 
     return this.julianDateToDate(jd);
+  }
+
+  /**
+   * Calculate planetary transitions (Next Rashi entry) for all planets
+   */
+  async calculatePlanetaryTransitions(startJd) {
+    const planets = [
+        { id: this.sweph.SE_SUN, name: 'Sun' },
+        { id: this.sweph.SE_MOON, name: 'Moon' },
+        { id: this.sweph.SE_MARS, name: 'Mars' },
+        { id: this.sweph.SE_MERCURY, name: 'Mercury' },
+        { id: this.sweph.SE_JUPITER, name: 'Jupiter' },
+        { id: this.sweph.SE_VENUS, name: 'Venus' },
+        { id: this.sweph.SE_SATURN, name: 'Saturn' },
+        { id: this.sweph.SE_TRUE_NODE, name: 'Rahu' }
+        // Ketu is always 180 degrees from Rahu, handled separately if needed or calculated from Rahu
+    ];
+
+    const transitions = [];
+
+    for (const p of planets) {
+        // Current position
+        const pos = this.getPlanetPosition(startJd, p.id);
+        const currentRashi = Math.floor(pos.longitude / 30);
+        const nextRashiStart = ((currentRashi + 1) % 12) * 30;
+
+        // Use simpler search for transition
+        // We look ahead up to 30 days (Moon is fast, Saturn is slow)
+        // For outer planets, this might not find anything soon, which is fine.
+
+        // Simplification: We only check if speed > 0. If retrograde, it might go back to prev sign.
+        // Let's assume forward motion for "Next Rashi".
+
+        let jd = startJd;
+        let found = false;
+
+        // Iterative approach similar to tithi
+        for(let i=0; i<5; i++) {
+             const currentPos = this.getPlanetPosition(jd, p.id);
+             let diff = nextRashiStart - currentPos.longitude;
+
+             // Handling wrap around 360 -> 0
+             if (nextRashiStart === 0 && currentPos.longitude > 300) {
+                 diff = 360 - currentPos.longitude;
+             }
+
+             // If we are very close
+             if (Math.abs(diff) < 0.01) {
+                 found = true;
+                 break;
+             }
+
+             if (currentPos.speed <= 0) {
+                 // Retrograde logic is complex for "Next Rashi" generic search
+                 // We skip complex retro search for this prototype
+                 break;
+             }
+
+             const timeToTarget = diff / currentPos.speed;
+             if (timeToTarget > 365) break; // Too far
+
+             jd += timeToTarget;
+        }
+
+        if (found) {
+            transitions.push({
+                planet: p.name,
+                fromRashi: currentRashi,
+                toRashi: (currentRashi + 1) % 12,
+                time: this.julianDateToDate(jd)
+            });
+        }
+    }
+    return transitions;
+  }
+
+  /**
+   * Get Planetary details including Retrograde status
+   */
+  async getPlanetaryDetails(date) {
+    await this.init();
+    const jd = this.toJulianDay(date);
+
+    const planets = [
+        { id: this.sweph.SE_SUN, name: 'Sun' },
+        { id: this.sweph.SE_MOON, name: 'Moon' },
+        { id: this.sweph.SE_MARS, name: 'Mars' },
+        { id: this.sweph.SE_MERCURY, name: 'Mercury' },
+        { id: this.sweph.SE_JUPITER, name: 'Jupiter' },
+        { id: this.sweph.SE_VENUS, name: 'Venus' },
+        { id: this.sweph.SE_SATURN, name: 'Saturn' },
+        { id: this.sweph.SE_URANUS, name: 'Uranus' },
+        { id: this.sweph.SE_NEPTUNE, name: 'Neptune' },
+        { id: this.sweph.SE_PLUTO, name: 'Pluto' }
+        // Rahu/Ketu require SE_TRUE_NODE or MEAN_NODE
+    ];
+
+    const results = planets.map(p => {
+        const pos = this.getPlanetPosition(jd, p.id);
+        return {
+            name: p.name,
+            longitude: pos.longitude,
+            rashi: Math.floor(pos.longitude / 30),
+            isRetrograde: pos.speed < 0,
+            speed: pos.speed
+        };
+    });
+
+    return results;
   }
 }
 

@@ -18,10 +18,28 @@ class PanchangController {
         parseFloat(lon)
       );
 
+      // Add planetary details
+      const planets = await PanchangService.getPlanetaryDetails(queryDate);
+      result.planets = planets;
+
       res.json(result);
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Internal Server Error' });
+    }
+  }
+
+  async getTransitions(req, res) {
+    try {
+        const { date } = req.query;
+        const queryDate = date ? new Date(date) : new Date();
+        const jd = PanchangService.toJulianDay(queryDate);
+
+        const transitions = await PanchangService.calculatePlanetaryTransitions(jd);
+        res.json({ transitions });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Internal Server Error' });
     }
   }
 }

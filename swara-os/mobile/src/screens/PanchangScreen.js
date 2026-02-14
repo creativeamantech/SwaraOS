@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, FlatList } from 'react-native';
 import moment from 'moment';
 
 const PanchangScreen = ({ route }) => {
@@ -14,25 +14,41 @@ const PanchangScreen = ({ route }) => {
     );
   }
 
+  const renderPlanet = (planet) => (
+      <View style={styles.planetRow} key={planet.name}>
+          <Text style={styles.planetName}>{planet.name}</Text>
+          <View style={styles.planetDetails}>
+              <Text style={styles.planetInfo}>Rashi: {Math.floor(planet.longitude / 30) + 1}</Text>
+              <Text style={styles.planetInfo}>{planet.longitude.toFixed(2)}°</Text>
+              {planet.isRetrograde && <Text style={styles.retrogradeBadge}>Rx</Text>}
+          </View>
+      </View>
+  );
+
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Detailed Panchang</Text>
 
       <View style={styles.card}>
         <Text style={styles.sectionHeader}>Basic Elements</Text>
-        <DetailRow label="Tithi" value={`${panchang.tithi.index} (${Math.round(panchang.tithi.fraction * 100)}%)`} />
-        <DetailRow label="Nakshatra" value={`${panchang.nakshatra.index} (${Math.round(panchang.nakshatra.fraction * 100)}%)`} />
-        <DetailRow label="Yoga" value={`${panchang.yoga.index} (${Math.round(panchang.yoga.fraction * 100)}%)`} />
-        <DetailRow label="Karana" value={`${panchang.karana.index} (${Math.round(panchang.karana.fraction * 100)}%)`} />
+        <DetailRow label="Tithi" value={`${panchang.tithi.index}`} />
+        <DetailRow label="Ends At" value={moment(panchang.tithi.endTime).format('h:mm A')} />
+        <DetailRow label="Nakshatra" value={`${panchang.nakshatra.index}`} />
+        <DetailRow label="Ends At" value={moment(panchang.nakshatra.endTime).format('h:mm A')} />
+        <DetailRow label="Yoga" value={`${panchang.yoga.index}`} />
+        <DetailRow label="Karana" value={`${panchang.karana.index}`} />
       </View>
 
       <View style={styles.card}>
         <Text style={styles.sectionHeader}>Sun & Moon</Text>
         <DetailRow label="Sunrise" value={moment(panchang.sunrise).format('HH:mm:ss')} />
         <DetailRow label="Sunset" value={moment(panchang.sunset).format('HH:mm:ss')} />
-        <DetailRow label="Sun Longitude" value={panchang.sun.longitude.toFixed(4)} />
-        <DetailRow label="Moon Longitude" value={panchang.moon.longitude.toFixed(4)} />
         <DetailRow label="Ayanamsa" value={panchang.ayanamsa.toFixed(4)} />
+      </View>
+
+      <View style={styles.card}>
+          <Text style={styles.sectionHeader}>Planetary Positions</Text>
+          {panchang.planets && panchang.planets.map(renderPlanet)}
       </View>
 
     </ScrollView>
@@ -50,13 +66,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#FFF8E1',
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
-    color: '#333',
+    color: '#D84315',
   },
   card: {
     backgroundColor: 'white',
@@ -64,14 +80,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 16,
     elevation: 2,
+    borderWidth: 1,
+    borderColor: '#FFE0B2'
   },
   sectionHeader: {
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 12,
-    color: '#FF9933',
+    color: '#E65100',
     borderBottomWidth: 1,
-    borderBottomColor: '#EEE',
+    borderBottomColor: '#FFE0B2',
     paddingBottom: 8,
   },
   row: {
@@ -83,13 +101,44 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    color: '#555',
+    color: '#795548',
   },
   value: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#222',
+    color: '#3E2723',
   },
+  planetRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: '#EEE'
+  },
+  planetName: {
+      fontSize: 16,
+      fontWeight: 'bold',
+      color: '#333'
+  },
+  planetDetails: {
+      flexDirection: 'row',
+      alignItems: 'center'
+  },
+  planetInfo: {
+      marginLeft: 10,
+      color: '#666'
+  },
+  retrogradeBadge: {
+      marginLeft: 8,
+      color: 'red',
+      fontWeight: 'bold',
+      fontSize: 12,
+      borderWidth: 1,
+      borderColor: 'red',
+      borderRadius: 4,
+      paddingHorizontal: 4
+  }
 });
 
 export default PanchangScreen;

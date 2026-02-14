@@ -19,4 +19,16 @@ export const getPanchang = async (lat, lon, date) => {
   }
 };
 
+export const getTransitions = async (date) => {
+    try {
+        const response = await client.get('/transitions', {
+            params: { date }
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching transitions:', error);
+        throw error;
+    }
+}
+
 export default client;
