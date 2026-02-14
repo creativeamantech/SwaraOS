@@ -8,6 +8,7 @@ import HomeScreen from './src/screens/HomeScreen';
 import PanchangScreen from './src/screens/PanchangScreen';
 import BreathingTracker from './src/screens/BreathingTracker';
 import TransitionsScreen from './src/screens/TransitionsScreen';
+import ErrorBoundary from './src/components/ErrorBoundary';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const Stack = createStackNavigator();
@@ -15,6 +16,7 @@ const Stack = createStackNavigator();
 export default function App() {
   return (
     <SafeAreaProvider>
+     <ErrorBoundary>
       <LocationProvider>
         <NavigationContainer>
           <Stack.Navigator
@@ -51,6 +53,7 @@ export default function App() {
           </Stack.Navigator>
         </NavigationContainer>
       </LocationProvider>
+     </ErrorBoundary>
     </SafeAreaProvider>
   );
 }
