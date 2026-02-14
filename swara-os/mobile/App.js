@@ -8,8 +8,11 @@ import HomeScreen from './src/screens/HomeScreen';
 import PanchangScreen from './src/screens/PanchangScreen';
 import BreathingTracker from './src/screens/BreathingTracker';
 import TransitionsScreen from './src/screens/TransitionsScreen';
+import RemindersScreen from './src/screens/RemindersScreen';
+import AddReminderScreen from './src/screens/AddReminderScreen';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ReminderProvider } from './src/context/ReminderContext';
 
 const Stack = createStackNavigator();
 
@@ -18,6 +21,7 @@ export default function App() {
     <SafeAreaProvider>
      <ErrorBoundary>
       <LocationProvider>
+       <ReminderProvider>
         <NavigationContainer>
           <Stack.Navigator
             screenOptions={{
@@ -50,8 +54,19 @@ export default function App() {
               component={TransitionsScreen}
               options={{ title: 'Planetary Transits' }}
             />
+            <Stack.Screen
+              name="Reminders"
+              component={RemindersScreen}
+              options={{ title: 'My Reminders' }}
+            />
+            <Stack.Screen
+              name="AddReminder"
+              component={AddReminderScreen}
+              options={{ title: 'Set Reminder' }}
+            />
           </Stack.Navigator>
         </NavigationContainer>
+       </ReminderProvider>
       </LocationProvider>
      </ErrorBoundary>
     </SafeAreaProvider>

@@ -3,12 +3,15 @@ import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl, ActivityIndicator, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { LocationContext } from '../context/LocationContext';
+import { ReminderContext } from '../context/ReminderContext';
 import { getPanchang } from '../api/client';
+import NotificationManager from '../services/NotificationManager';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const HomeScreen = () => {
   const { location, loading: locationLoading } = useContext(LocationContext);
+  const { reminders } = useContext(ReminderContext);
   const [panchang, setPanchang] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -22,12 +25,42 @@ const HomeScreen = () => {
       const date = new Date().toISOString();
       const data = await getPanchang(location.latitude, location.longitude, date);
       setPanchang(data);
+      checkReminders(data);
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
+  };
+
+  const checkReminders = async (data) => {
+      if (!data || !reminders) return;
+
+      for (const reminder of reminders) {
+          if (!reminder.enabled) continue;
+
+          let triggered = false;
+
+          if (reminder.triggerType === 'Tithi' && data.tithi.index === reminder.triggerValue) {
+              triggered = true;
+          } else if (reminder.triggerType === 'Nakshatra' && data.nakshatra.index === reminder.triggerValue) {
+              triggered = true;
+          }
+
+          if (triggered) {
+              // In a real app, we should check if we already notified for *this specific instance* of the event
+              // by storing a "lastNotified" timestamp in AsyncStorage.
+              // For prototype, we just trigger immediately if condition matches.
+
+              await NotificationManager.scheduleNotification(
+                  reminder.title,
+                  `Event ${reminder.triggerType} ${reminder.triggerValue} is active!`,
+                  null, // Trigger immediately
+                  reminder.soundUri
+              );
+          }
+      }
   };
 
   useEffect(() => {
@@ -140,6 +173,13 @@ const HomeScreen = () => {
               onPress={() => navigation.navigate('Transitions')}
             >
               <Text style={styles.outlineButtonText}>Upcoming Planetary Transits</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.outlineButton, { marginTop: 10, borderColor: '#D84315' }]}
+              onPress={() => navigation.navigate('Reminders')}
+            >
+              <Text style={[styles.outlineButtonText, { color: '#D84315' }]}>Manage Reminders</Text>
             </TouchableOpacity>
         </View>
 
