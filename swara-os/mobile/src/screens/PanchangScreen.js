@@ -33,7 +33,8 @@ const PanchangScreen = ({ route }) => {
         <Text style={styles.sectionHeader}>Basic Elements</Text>
         <DetailRow label="Tithi" value={`${panchang.tithi.index}`} />
         <DetailRow label="Ends At" value={moment(panchang.tithi.endTime).format('h:mm A')} />
-        <DetailRow label="Nakshatra" value={`${panchang.nakshatra.index}`} />
+        <DetailRow label="Nakshatra" value={`${panchang.nakshatra.name} (${panchang.nakshatra.index})`} />
+        <DetailRow label="Ruling Element" value={panchang.nakshatra.element || '-'} />
         <DetailRow label="Ends At" value={moment(panchang.nakshatra.endTime).format('h:mm A')} />
         <DetailRow label="Yoga" value={`${panchang.yoga.index}`} />
         <DetailRow label="Karana" value={`${panchang.karana.index}`} />

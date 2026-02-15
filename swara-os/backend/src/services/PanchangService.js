@@ -75,6 +75,7 @@ class PanchangService {
     // Nakshatra Calculation
     const nakshatraVal = moonLon / 13.3333333333; // 13 deg 20 min
     const nakshatraIndex = Math.floor(nakshatraVal) + 1; // 1-27
+    const nakshatraInfo = this.getNakshatraInfo(nakshatraIndex);
 
     // Yoga Calculation
     let sum = moonLon + sunLon;
@@ -113,6 +114,8 @@ class PanchangService {
       },
       nakshatra: {
         index: nakshatraIndex,
+        name: nakshatraInfo.name,
+        element: nakshatraInfo.element,
         fraction: nakshatraVal % 1,
         endTime: nakshatraEndTime
       },
@@ -285,6 +288,40 @@ class PanchangService {
         }
     }
     return transitions;
+  }
+
+  getNakshatraInfo(index) {
+    const nakshatras = [
+      null, // 0 dummy
+      { name: 'Ashwini', element: 'Air (Vayu)' },
+      { name: 'Bharani', element: 'Fire (Tejas)' },
+      { name: 'Krittika', element: 'Fire (Tejas)' },
+      { name: 'Rohini', element: 'Earth (Prithvi)' },
+      { name: 'Mrigashira', element: 'Air (Vayu)' },
+      { name: 'Ardra', element: 'Water (Jala)' },
+      { name: 'Punarvasu', element: 'Air (Vayu)' },
+      { name: 'Pushya', element: 'Fire (Tejas)' },
+      { name: 'Ashlesha', element: 'Water (Jala)' },
+      { name: 'Magha', element: 'Fire (Tejas)' },
+      { name: 'Purva Phalguni', element: 'Fire (Tejas)' },
+      { name: 'Uttara Phalguni', element: 'Air (Vayu)' },
+      { name: 'Hasta', element: 'Air (Vayu)' },
+      { name: 'Chitra', element: 'Air (Vayu)' },
+      { name: 'Swati', element: 'Fire (Tejas)' },
+      { name: 'Vishakha', element: 'Air (Vayu)' },
+      { name: 'Anuradha', element: 'Earth (Prithvi)' },
+      { name: 'Jyeshtha', element: 'Earth (Prithvi)' },
+      { name: 'Mula', element: 'Water (Jala)' },
+      { name: 'Purvashada', element: 'Water (Jala)' },
+      { name: 'Uttarashada', element: 'Earth (Prithvi)' },
+      { name: 'Shravana', element: 'Earth (Prithvi)' },
+      { name: 'Dhanishta', element: 'Earth (Prithvi)' },
+      { name: 'Shatabhisha', element: 'Water (Jala)' },
+      { name: 'Purva Bhadrapada', element: 'Fire (Tejas)' },
+      { name: 'Uttara Bhadrapada', element: 'Water (Jala)' },
+      { name: 'Revati', element: 'Water (Jala)' }
+    ];
+    return nakshatras[index] || { name: 'Unknown', element: 'Unknown' };
   }
 
   /**
