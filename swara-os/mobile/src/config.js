@@ -1,7 +1,12 @@
 
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 
 const getApiUrl = () => {
+  if (Platform.OS === 'web') {
+    return 'http://localhost:3001/api/v1'; // Backend running on port 3001 for preview
+  }
+
   const localhost = 'http://10.0.2.2:3000/api/v1'; // Default for Android Emulator
 
   if (!Constants.expoConfig?.hostUri) {
