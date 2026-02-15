@@ -22,6 +22,9 @@ class PanchangService {
    * Convert date to Julian Day (UT)
    */
   toJulianDay(date) {
+    if (!this.initialized) {
+      throw new Error('Swiss Ephemeris not initialized. Call init() first.');
+    }
     // date is a JS Date object or moment object
     const m = moment(date).utc();
     return this.sweph.julday(
@@ -209,6 +212,7 @@ class PanchangService {
    * Calculate planetary transitions (Next Rashi entry) for all planets
    */
   async calculatePlanetaryTransitions(startJd) {
+    await this.init();
     const planets = [
         { id: this.sweph.SE_SUN, name: 'Sun' },
         { id: this.sweph.SE_MOON, name: 'Moon' },

@@ -25,8 +25,14 @@ export const LocationProvider = ({ children }) => {
         return;
       }
 
-      let loc = await Location.getCurrentPositionAsync({});
-      setLocation(loc.coords);
+      try {
+        let loc = await Location.getCurrentPositionAsync({});
+        setLocation(loc.coords);
+      } catch (error) {
+        console.error('Error getting location:', error);
+        setErrorMsg('Error getting location');
+        setLocation(defaultLocation);
+      }
       setLoading(false);
     })();
   }, []);
