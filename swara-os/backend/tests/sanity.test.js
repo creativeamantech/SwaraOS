@@ -44,6 +44,9 @@ async function runTest() {
     const panchangData = await panchangRes.json();
     assert.ok(panchangData.tithi, 'Response should contain tithi');
     assert.ok(panchangData.nakshatra, 'Response should contain nakshatra');
+    assert.ok(panchangData.swara, 'Response should contain swara');
+    assert.ok(panchangData.swara.sunrise, 'Swara should have sunrise');
+    assert.ok(panchangData.swara.sunset, 'Swara should have sunset');
     console.log('Panchang OK');
 
     // Test Transitions

@@ -47,6 +47,12 @@ const PanchangScreen = ({ route }) => {
       </View>
 
       <View style={styles.card}>
+        <Text style={styles.sectionHeader}>Swara Yoga (Breath)</Text>
+        <DetailRow label="Sunrise Flow" value={panchang.swara?.sunrise || '-'} />
+        <DetailRow label="Sunset Flow" value={panchang.swara?.sunset || '-'} />
+      </View>
+
+      <View style={styles.card}>
           <Text style={styles.sectionHeader}>Planetary Positions</Text>
           {panchang.planets && panchang.planets.map(renderPlanet)}
       </View>

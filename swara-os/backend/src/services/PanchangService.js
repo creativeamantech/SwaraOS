@@ -95,6 +95,9 @@ class PanchangService {
     const sunriseTime = times.sunrise;
     const sunsetTime = times.sunset;
 
+    // Swara Calculation
+    const swara = this.calculateSwara(tithiIndex);
+
     // Hora Calculation (Basic)
     // Hora = 1 hour (approx) starting from sunrise.
     // 1st Hora of day (Sunrise to Sunrise+1h) is ruled by the Lord of the Day.
@@ -102,6 +105,7 @@ class PanchangService {
     // This is complex to implement fully but I'll add a placeholder.
 
     return {
+      swara,
       tithi: {
         index: tithiIndex,
         fraction: tithiVal % 1,
@@ -281,6 +285,45 @@ class PanchangService {
         }
     }
     return transitions;
+  }
+
+  /**
+   * Calculate Swara (Nadi) based on Tithi
+   * Shukla Paksha (1-15): Starts Left (Ida), alternates every 3 days.
+   * Krishna Paksha (16-30): Starts Right (Pingala), alternates every 3 days.
+   */
+  calculateSwara(tithiIndex) {
+    // 1-15: Shukla (Waxing), 16-30: Krishna (Waning)
+    const isShukla = tithiIndex <= 15;
+    const pakshaDay = isShukla ? tithiIndex : tithiIndex - 15;
+
+    // Determine 3-day block index (0-4)
+    // Day 1-3 -> block 0, 4-6 -> block 1, etc.
+    const blockIndex = Math.floor((pakshaDay - 1) / 3);
+
+    let sunriseNadi;
+    if (isShukla) {
+      // Shukla starts Left. Even blocks (0, 2, 4) are Left.
+      if (blockIndex % 2 === 0) {
+        sunriseNadi = 'Ida (Left/Moon)';
+      } else {
+        sunriseNadi = 'Pingala (Right/Sun)';
+      }
+    } else {
+      // Krishna starts Right. Even blocks (0, 2, 4) are Right.
+      if (blockIndex % 2 === 0) {
+        sunriseNadi = 'Pingala (Right/Sun)';
+      } else {
+        sunriseNadi = 'Ida (Left/Moon)';
+      }
+    }
+
+    const sunsetNadi = sunriseNadi === 'Ida (Left/Moon)' ? 'Pingala (Right/Sun)' : 'Ida (Left/Moon)';
+
+    return {
+      sunrise: sunriseNadi,
+      sunset: sunsetNadi
+    };
   }
 
   /**
