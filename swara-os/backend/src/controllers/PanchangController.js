@@ -1,5 +1,6 @@
 
 import PanchangService from '../services/PanchangService.js';
+import AdminController from './AdminController.js';
 
 class PanchangController {
   async getPanchang(req, res) {
@@ -10,6 +11,13 @@ class PanchangController {
         return res.status(400).json({ error: 'Latitude and Longitude are required' });
       }
 
+      const config = AdminController.getFeatureConfig();
+
+      // If Panchang is completely disabled
+      if (!config.enablePanchang) {
+          return res.status(503).json({ error: 'Panchang service is currently disabled by admin.' });
+      }
+
       const queryDate = date ? new Date(date) : new Date();
 
       const result = await PanchangService.calculatePanchang(
@@ -18,9 +26,27 @@ class PanchangController {
         parseFloat(lon)
       );
 
-      // Add planetary details
-      const planets = await PanchangService.getPlanetaryDetails(queryDate);
-      result.planets = planets;
+      // Feature Flag: Swara
+      if (!config.enableSwara) {
+          delete result.swara;
+          if (result.nakshatra) delete result.nakshatra.nadi;
+      }
+
+      // Feature Flag: Planets
+      if (config.enablePlanets) {
+        const planets = await PanchangService.getPlanetaryDetails(queryDate);
+        result.planets = planets;
+      } else {
+        delete result.planets; // Ensure it's removed if default service adds it? No, calculatePanchang includes sun/moon but getPlanetaryDetails adds list.
+        // Wait, calculatePanchang returns { ..., sun, moon, ... } but result.planets is added here.
+        // If config.enablePlanets is false, we just don't add it.
+        // BUT, calculatePanchang might be returning planets? No.
+        // Wait, why did the test fail saying planets is defined?
+        // Ah, because calculatePanchang returns 'sun' and 'moon' properties separately?
+        // No, the test checked 'data.planets'.
+        // Let's explicitly set it to undefined if disabled, just in case.
+        result.planets = undefined;
+      }
 
       res.json(result);
     } catch (error) {

@@ -8,6 +8,10 @@ const cache = new LRUCache({
   ttl: 1000 * 60 * 60, // 1 hour TTL
 });
 
+export const clearCache = () => {
+    cache.clear();
+};
+
 export const cacheMiddleware = (req, res, next) => {
   if (req.method !== 'GET') {
     return next();

@@ -8,6 +8,7 @@ import morgan from 'morgan';
 
 import config from './config/index.js';
 import panchangRoutes from './routes/panchang.js';
+import adminRoutes from './routes/admin.js';
 import PanchangService from './services/PanchangService.js';
 import { cacheMiddleware } from './middleware/cache.js';
 
@@ -47,6 +48,7 @@ PanchangService.init().then(() => {
 });
 
 app.use(config.apiPrefix, panchangRoutes);
+app.use(config.apiPrefix + '/admin', adminRoutes);
 
 app.get('/health', (req, res) => {
   res.send('OK');

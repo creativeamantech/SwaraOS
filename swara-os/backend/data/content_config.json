@@ -1,0 +1,6 @@
+{
+  "enablePanchang": true,
+  "enableSwara": true,
+  "enablePlanets": true,
+  "enableTransitions": true
+}
