@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { LocationProvider } from './src/context/LocationContext';
 import HomeScreen from './src/screens/HomeScreen';
+import LoginScreen from './src/screens/LoginScreen';
 import PanchangScreen from './src/screens/PanchangScreen';
 import BreathingTracker from './src/screens/BreathingTracker';
 import TransitionsScreen from './src/screens/TransitionsScreen';
@@ -35,9 +36,14 @@ export default function App() {
             }}
           >
             <Stack.Screen
+              name="Login"
+              component={LoginScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
               name="Home"
               component={HomeScreen}
-              options={{ title: 'SwaraOS Dashboard' }}
+              options={{ title: 'SwaraOS Dashboard', headerLeft: null }}
             />
             <Stack.Screen
               name="PanchangDetail"

@@ -9,5 +9,6 @@ router.use(adminAuth);
 
 router.get('/config', AdminController.getConfig);
 router.post('/config', AdminController.updateConfig);
+router.post('/users/permissions', AdminController.updateUserPermissions);
 
 export default router;

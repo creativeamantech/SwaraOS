@@ -1,0 +1,14 @@
+{
+  "google_123": {
+    "id": "google_123",
+    "email": "testuser@example.com",
+    "name": "Test User",
+    "picture": "http://example.com/pic.jpg",
+    "permissions": [
+      "panchang",
+      "planets"
+    ],
+    "role": "user",
+    "createdAt": "2026-02-15T09:41:25.307Z"
+  }
+}

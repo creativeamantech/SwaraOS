@@ -39,7 +39,8 @@
           "color": "#ffffff",
           "sounds": []
         }
-      ]
+      ],
+      "expo-web-browser"
     ]
   }
 }

@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { clearCache } from '../middleware/cache.js';
+import User from '../models/User.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -72,6 +73,22 @@ class AdminController {
     }
 
     res.json({ message: 'Configuration updated', config });
+  }
+
+  updateUserPermissions(req, res) {
+      const { email, permissions } = req.body;
+      if (!email || !Array.isArray(permissions)) {
+          return res.status(400).json({ error: 'Invalid input' });
+      }
+
+      const user = User.findByEmail(email);
+      if (!user) {
+          return res.status(404).json({ error: 'User not found' });
+      }
+
+      const updatedUser = User.updatePermissions(user.id, permissions);
+      clearCache(); // Clear cache for the user (actually global cache for simplicity since we cache by URL)
+      res.json({ message: 'User permissions updated', user: updatedUser });
   }
 
   // Helper for internal use (controllers)

@@ -9,8 +9,10 @@ import morgan from 'morgan';
 import config from './config/index.js';
 import panchangRoutes from './routes/panchang.js';
 import adminRoutes from './routes/admin.js';
+import authRoutes from './routes/auth.js';
 import PanchangService from './services/PanchangService.js';
 import { cacheMiddleware } from './middleware/cache.js';
+import { verifyToken } from './middleware/auth.js';
 
 const app = express();
 
@@ -36,6 +38,9 @@ app.use(limiter);
 app.use(cors());
 app.use(express.json());
 
+// Auth Middleware (Global)
+app.use(verifyToken);
+
 // Caching for GET requests
 app.use(config.apiPrefix, cacheMiddleware);
 
@@ -49,6 +54,7 @@ PanchangService.init().then(() => {
 
 app.use(config.apiPrefix, panchangRoutes);
 app.use(config.apiPrefix + '/admin', adminRoutes);
+app.use(config.apiPrefix + '/auth', authRoutes);
 
 app.get('/health', (req, res) => {
   res.send('OK');
