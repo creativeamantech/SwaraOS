@@ -33,6 +33,8 @@ class PanchangController {
     try {
         const { date } = req.query;
         const queryDate = date ? new Date(date) : new Date();
+
+        await PanchangService.init();
         const jd = PanchangService.toJulianDay(queryDate);
 
         const transitions = await PanchangService.calculatePlanetaryTransitions(jd);
