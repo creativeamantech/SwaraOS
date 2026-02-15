@@ -77,6 +77,12 @@ class PanchangService {
     const nakshatraIndex = Math.floor(nakshatraVal) + 1; // 1-27
     const nakshatraInfo = this.getNakshatraInfo(nakshatraIndex);
 
+    // Nakshatra Nadi (Derived from Moon Sign)
+    // Right Nostril (Pingala): Odd Signs (Aries, Gemini, Leo, Libra, Sagittarius, Aquarius)
+    // Left Nostril (Ida): Even Signs (Taurus, Cancer, Virgo, Scorpio, Capricorn, Pisces)
+    const moonRashi = Math.floor(moonLon / 30) + 1; // 1-12
+    const nakshatraNadi = (moonRashi % 2 !== 0) ? 'Pingala (Right/Sun)' : 'Ida (Left/Moon)';
+
     // Yoga Calculation
     let sum = moonLon + sunLon;
     if (sum > 360) sum -= 360;
@@ -116,6 +122,7 @@ class PanchangService {
         index: nakshatraIndex,
         name: nakshatraInfo.name,
         element: nakshatraInfo.element,
+        nadi: nakshatraNadi,
         fraction: nakshatraVal % 1,
         endTime: nakshatraEndTime
       },

@@ -35,6 +35,7 @@ const PanchangScreen = ({ route }) => {
         <DetailRow label="Ends At" value={moment(panchang.tithi.endTime).format('h:mm A')} />
         <DetailRow label="Nakshatra" value={`${panchang.nakshatra.name} (${panchang.nakshatra.index})`} />
         <DetailRow label="Ruling Element" value={panchang.nakshatra.element || '-'} />
+        <DetailRow label="Moon Nadi" value={panchang.nakshatra.nadi || '-'} />
         <DetailRow label="Ends At" value={moment(panchang.nakshatra.endTime).format('h:mm A')} />
         <DetailRow label="Yoga" value={`${panchang.yoga.index}`} />
         <DetailRow label="Karana" value={`${panchang.karana.index}`} />
