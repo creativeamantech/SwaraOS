@@ -303,14 +303,24 @@ class PanchangService {
 
     let sunriseNadi;
     if (isShukla) {
-      // Shukla starts Left. Even blocks (0, 2, 4) are Left.
+      // Shukla Table:
+      // 1-3: Left (Block 0)
+      // 4-6: Right (Block 1)
+      // 7-9: Left (Block 2)
+      // 10-12: Right (Block 3)
+      // 13-15: Left (Block 4)
       if (blockIndex % 2 === 0) {
         sunriseNadi = 'Ida (Left/Moon)';
       } else {
         sunriseNadi = 'Pingala (Right/Sun)';
       }
     } else {
-      // Krishna starts Right. Even blocks (0, 2, 4) are Right.
+      // Krishna Table:
+      // 1-3: Right (Block 0)
+      // 4-6: Left (Block 1)
+      // 7-9: Right (Block 2)
+      // 10-12: Left (Block 3)
+      // 13-15: Right (Block 4)
       if (blockIndex % 2 === 0) {
         sunriseNadi = 'Pingala (Right/Sun)';
       } else {
