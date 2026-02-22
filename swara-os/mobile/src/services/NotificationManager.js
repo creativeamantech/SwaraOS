@@ -1,6 +1,6 @@
 
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Platform, Alert } from 'react-native';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -23,7 +23,7 @@ class NotificationManager {
     }
 
     if (finalStatus !== 'granted') {
-      alert('Failed to get push token for push notification!');
+      Alert.alert('Permission Error', 'Failed to get push token for push notification!');
       return;
     }
 

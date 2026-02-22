@@ -1,6 +1,6 @@
 
 import React, { useContext, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Switch, Button } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Switch, Button, Alert } from 'react-native';
 import { ReminderContext } from '../context/ReminderContext';
 import { useNavigation } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -18,7 +18,7 @@ const AddReminderScreen = () => {
 
   const handleSave = async () => {
     if (!title || !triggerValue) {
-      alert("Please fill required fields");
+      Alert.alert('Validation Error', "Please fill required fields");
       return;
     }
 
