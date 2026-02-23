@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl, ActivityIndicator, TouchableOpacity } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
 import { LocationContext } from '../context/LocationContext';
 import { ReminderContext } from '../context/ReminderContext';
@@ -41,24 +42,41 @@ const HomeScreen = () => {
           if (!reminder.enabled) continue;
 
           let triggered = false;
+          let instanceId = null;
 
           if (reminder.triggerType === 'Tithi' && data.tithi.index === reminder.triggerValue) {
               triggered = true;
+              // Unique instance identified by index and its end time
+              const endTimeStr = data.tithi.endTime ? new Date(data.tithi.endTime).getTime() : 'ongoing';
+              instanceId = `tithi_${data.tithi.index}_${endTimeStr}`;
           } else if (reminder.triggerType === 'Nakshatra' && data.nakshatra.index === reminder.triggerValue) {
               triggered = true;
+              const endTimeStr = data.nakshatra.endTime ? new Date(data.nakshatra.endTime).getTime() : 'ongoing';
+              instanceId = `nakshatra_${data.nakshatra.index}_${endTimeStr}`;
           }
 
-          if (triggered) {
-              // In a real app, we should check if we already notified for *this specific instance* of the event
-              // by storing a "lastNotified" timestamp in AsyncStorage.
-              // For prototype, we just trigger immediately if condition matches.
+          if (triggered && instanceId) {
+              try {
+                  const storageKey = `lastNotified_${reminder.id}`;
+                  const lastNotified = await AsyncStorage.getItem(storageKey);
 
-              await NotificationManager.scheduleNotification(
-                  reminder.title,
-                  `Event ${reminder.triggerType} ${reminder.triggerValue} is active!`,
-                  null, // Trigger immediately
-                  reminder.soundUri
-              );
+                  if (lastNotified === instanceId) {
+                      // Already notified for this specific instance
+                      continue;
+                  }
+
+                  await NotificationManager.scheduleNotification(
+                      reminder.title,
+                      `Event ${reminder.triggerType} ${reminder.triggerValue} is active!`,
+                      null, // Trigger immediately
+                      reminder.soundUri
+                  );
+
+                  // Mark as notified for this instance
+                  await AsyncStorage.setItem(storageKey, instanceId);
+              } catch (error) {
+                  console.error('Error checking duplicate notifications:', error);
+              }
           }
       }
   };
