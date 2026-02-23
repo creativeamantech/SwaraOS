@@ -37,8 +37,8 @@ const HomeScreen = () => {
   const checkReminders = async (data) => {
       if (!data || !reminders) return;
 
-      for (const reminder of reminders) {
-          if (!reminder.enabled) continue;
+      const promises = reminders.map(async (reminder) => {
+          if (!reminder.enabled) return;
 
           let triggered = false;
 
@@ -60,7 +60,9 @@ const HomeScreen = () => {
                   reminder.soundUri
               );
           }
-      }
+      });
+
+      await Promise.all(promises);
   };
 
   useEffect(() => {
